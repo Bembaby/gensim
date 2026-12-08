@@ -1,13 +1,10 @@
 set -euxo pipefail
-git worktree add --detach ../source 37f90ec121eb7cd401448a947e80953e0c53ccdc
+git worktree add --detach ../source 8f495e521e06d37a707d21eacdcf6ccbc30d1e13
 cd ../source
-python -m pip install -e . pytest testfixtures
-python - <<'PY'
-import math
-from scipy.sparse import eye
-from gensim.similarities import SoftCosineSimilarity, SparseTermSimilarityMatrix
-idx = SoftCosineSimilarity([[(0, 1.), (2, 10.)], []], SparseTermSimilarityMatrix(eye(3,format="csc")))
-single, batch = idx[[(0, 1.)]], idx[[[(0, 1.)]]][0]
-print("Single, batch, analytical:", single, batch, 1/math.sqrt(101))
-assert single[0] == 1 and math.isclose(batch[0], 1/math.sqrt(101), rel_tol=1e-6)
-PY
+git diff --check 37f90ec121eb7cd401448a947e80953e0c53ccdc HEAD
+python -m pip install -e '.[test]' flake8
+python -m pytest -q gensim/test/test_similarities.py -k 'single_query_soft_cosine_uses_full_document_norm or inner_product_with_unrelated_document_terms'
+python -m pytest -q gensim/test/test_similarities.py
+flake8 --ignore E12,W503 --max-line-length 120 --show-source gensim/similarities/termsim.py gensim/test/test_similarities.py
+OPENBLAS_NUM_THREADS=1 python -m pytest -q gensim/test > /tmp/gensim-tests.txt 2>&1 || { tail -70 /tmp/gensim-tests.txt; exit 1; }
+tail -15 /tmp/gensim-tests.txt
