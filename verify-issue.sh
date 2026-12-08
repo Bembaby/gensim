@@ -2,6 +2,8 @@ set -euxo pipefail
 git worktree add --detach ../source 8f495e521e06d37a707d21eacdcf6ccbc30d1e13
 cd ../source
 git diff --check 37f90ec121eb7cd401448a947e80953e0c53ccdc HEAD
+python -m pip install 'setuptools<81' wheel
+python -m pip install --no-build-isolation visdom
 python -m pip install -e '.[test]' flake8
 python -m pytest -q gensim/test/test_similarities.py -k 'single_query_soft_cosine_uses_full_document_norm or inner_product_with_unrelated_document_terms'
 python -m pytest -q gensim/test/test_similarities.py
